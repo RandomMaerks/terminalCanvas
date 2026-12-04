@@ -25,6 +25,12 @@ class Coord:
             for a in (self.x, self.y, self.z):
                 yield a
 
+    def __copy__(self):
+        return Coord(x = self.x, y = self.y, z = self.z)
+
+    def __hash__(self):
+        return hash(f"{self.x}_{self.y}_{self.z}")
+
     # Dimension
 
     def dim(self):
@@ -104,6 +110,3 @@ class Coord:
         if self.z is None:
             return f"({self.x}, {self.y})"
         return f"({self.x}, {self.y}, {self.z})"
-
-    def __copy__(self):
-        return Coord(x = self.x, y = self.y, z = self.z)
