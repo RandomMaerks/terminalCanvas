@@ -215,6 +215,9 @@ class Camera:
             if has_p2: new_obj.p2 = Coord(*points[1])
             if has_p3: new_obj.p3 = Coord(*points[2])
 
+            if hasattr(new_obj, "_texture"):
+                new_obj.set_texture(new_obj._texture, *new_obj._texels_coords)
+
             new_obj._modified = True
 
         # Drawing and finalising

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from .BaseObject import BaseObject
 from ..Coord import Coord
 from ..helper import *
@@ -9,7 +11,7 @@ class Triangle3D(BaseObject):
             x2: int | float = 0, y2: int | float = 0, z2: float = 0, 
             x3: int | float = 0, y3: int | float = 0, z3: float = 0, 
             color: tuple[int, int, int, int] = (0, 0, 0, 255),
-            backface_culling: bool = False
+            backface_culling: bool = False,
     ) -> None:
 
         super().__init__()
@@ -29,6 +31,7 @@ class Triangle3D(BaseObject):
         x3, y3, z3 = round(self.p3)
 
         color = self.color
+        texture = getattr(self, "_texture", None)
 
         if y2 < y1:
             x1, x2 = x2, x1
@@ -72,7 +75,12 @@ class Triangle3D(BaseObject):
             z_segment = interpolate(left, z_left[i], right, z_right[i], round=False)
             for x in range(left, right + 1):
                 z = z_segment[x-left]
-                self._add([x, y, color, z])
+                if texture is None:
+                    self._add([x, y, color, z])
+                else:
+                    x_norm, y_norm = self._texture_mapping(x, y)
+                    texture_color = texture.get_color_at(x_norm, y_norm)
+                    self._add([x, y, texture_color, z])
 
     def set_points(self, x1, y1, z1, x2, y2, z2, x3, y3, z3):
         self.p1 = Coord(x1, y1, z1)
@@ -83,10 +91,41 @@ class Triangle3D(BaseObject):
     def set_backface_culling(self, backface_culling):
         self.backface_culling = backface_culling
 
+    def set_texture(
+            self,
+            texture: Texture,
+            anchor_1: tuple[float, float] = (0, 0),
+            anchor_2: tuple[float, float] = (0, 1),
+            anchor_3: tuple[float, float] = (1, 1),
+    ):
+        self._texture = texture
+
+        self._screen_coords = [
+            (self.p1.x, self.p1.y),
+            (self.p2.x, self.p2.y),
+            (self.p3.x, self.p3.y),
+        ]
+        self._texels_coords = [
+            anchor_1,
+            anchor_2,
+            anchor_3
+        ]
+
+        self._texture_mapping = self._texture.get_texture_mapping(
+            self._screen_coords,
+            self._texels_coords,
+        )
+
+        self._modified = True
+
     def __copy__(self):
-        return Triangle3D(
+        new = Triangle3D(
             *self.p1,
             *self.p2,
             *self.p3,
-            color = self.color
+            color = self.color,
+            backface_culling = self.backface_culling,
         )
+        if hasattr(self, "_texture"):
+            new.set_texture(self._texture, *self._texels_coords)
+        return new

@@ -12,7 +12,6 @@ class Rectangle(BaseObject):
             mode: str = "solid", 
             color: tuple[int, int, int, int] = (0, 0, 0, 255),
             thickness: int = 1,
-            texture: Texture = None,
     ) -> None:
 
         super().__init__()
@@ -22,7 +21,6 @@ class Rectangle(BaseObject):
         self.color = color
         self.mode = mode
         self.thickness = clamp(thickness, 0, min(x2 - x1, y2 - y1))
-        self.texture = texture
         self._build()
 
     def _build(self):
@@ -34,7 +32,7 @@ class Rectangle(BaseObject):
         color = self.color
         mode = self.mode
         thickness = self.thickness
-        texture = self.texture
+        texture = getattr(self, "_texture", None)
 
         if x1 > x2: x1, x2 = x2, x1
         if y1 > y2: y1, y2 = y2, y1
@@ -45,10 +43,8 @@ class Rectangle(BaseObject):
                     if texture is None:
                         self._add([x, y, color])
                     else:
-                        texture_color = texture.get_color_at(
-                            (x - x1) / max(x2 - x1, 1),
-                            (y - y1) / max(y2 - y1, 1)
-                        )
+                        x_norm, y_norm = self._texture_mapping(x, y)
+                        texture_color = texture.get_color_at(x_norm, y_norm)
                         self._add([x, y, texture_color])
 
         elif mode == "outline":
@@ -74,14 +70,38 @@ class Rectangle(BaseObject):
         self.thickness = clamp(thickness, 0, min(x2 - x1, y2 - y1))
         self._modified = True
 
-    def set_texture(self, texture: Texture):
-        self.texture = texture
+    def set_texture(
+            self,
+            texture: Texture,
+            anchor_1: tuple[float, float] = (0, 0),
+            anchor_2: tuple[float, float] = (1, 1),
+    ):
+        self._texture = texture
+
+        self._screen_coords = [
+            (self.p1.x, self.p1.y),
+            (self.p2.x, self.p2.y),
+        ]
+        self._texels_coords = [
+            anchor_1,
+            anchor_2,
+        ]
+
+        self._texture_mapping = self._texture.get_texture_mapping(
+            self._screen_coords,
+            self._texels_coords,
+        )
+
         self._modified = True
 
     def __copy__(self):
-        return Rectangle(
+        new = Rectangle(
             *self.p1,
             *self.p2,
             mode = self.mode,
-            color = self.color
+            color = self.color,
+            thickness = self.thickness,
         )
+        if hasattr(self, "_texture"):
+            new.set_texture(self._texture, *self._texels_coords)
+        return new

@@ -11,7 +11,6 @@ class Triangle(BaseObject):
             x2: int | float = 0, y2: int | float = 0,
             x3: int | float = 0, y3: int | float = 0,
             color: tuple[int, int, int, int] = (0, 0, 0, 255),
-            texture: Texture = None,
     ) -> None:
 
         super().__init__()
@@ -20,7 +19,6 @@ class Triangle(BaseObject):
         self.p2 = Coord(x2, y2)
         self.p3 = Coord(x3, y3)
         self.color = color
-        self.texture = texture
         self._build()
 
     def _build(self):
@@ -31,7 +29,7 @@ class Triangle(BaseObject):
         x3, y3 = round(self.p3)
 
         color = self.color
-        texture = self.texture
+        texture = getattr(self, "_texture", None)
 
         if y2 < y1:
             x1, x2 = x2, x1
@@ -62,10 +60,8 @@ class Triangle(BaseObject):
                 if texture is None:
                     self._add([x, y, color])
                 else:
-                    texture_color = texture.get_color_at(
-                        (x - left) / max(right - left, 1),
-                        (y - y1) / max(y3 - y1, 1)
-                    )
+                    x_norm, y_norm = self._texture_mapping(x, y)
+                    texture_color = texture.get_color_at(x_norm, y_norm)
                     self._add([x, y, texture_color])
 
     def set_points(self, x1, y1, x2, y2, x3, y3):
@@ -74,14 +70,40 @@ class Triangle(BaseObject):
         self.p3 = Coord(x3, y3)
         self._modified = True
 
-    def set_texture(self, texture: Texture):
-        self.texture = texture
+    def set_texture(
+            self,
+            texture: Texture,
+            anchor_1: tuple[float, float] = (0, 0),
+            anchor_2: tuple[float, float] = (0, 1),
+            anchor_3: tuple[float, float] = (1, 1),
+    ):
+        self._texture = texture
+
+        self._screen_coords = [
+            (self.p1.x, self.p1.y),
+            (self.p2.x, self.p2.y),
+            (self.p3.x, self.p3.y),
+        ]
+        self._texels_coords = [
+            anchor_1,
+            anchor_2,
+            anchor_3
+        ]
+
+        self._texture_mapping = self._texture.get_texture_mapping(
+            self._screen_coords,
+            self._texels_coords,
+        )
+
         self._modified = True
 
     def __copy__(self):
-        return Triangle(
+        new = Triangle(
             *self.p1,
             *self.p2,
-            x3 = self.x3, y3 = self.y3,
-            color = self.color
+            *self.p3,
+            color = self.color,
         )
+        if hasattr(self, "_texture"):
+            new.set_texture(self._texture, *self._texels_coords)
+        return new
