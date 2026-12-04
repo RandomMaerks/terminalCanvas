@@ -223,26 +223,39 @@ class TCanvas:
         width = self.width
         depth_intensity = self.depth_intensity
         depth_accuracy = self.depth_accuracy
-
+        
+        '''
         if len(color) < 3:
             raise Exception("Missing color arguments. Must be an iterable with RGB values.")
+        '''
+        color = tuple(list(color) + [255] * (4 - len(color)))
         
         if self._in_range(x, y):
             index = y * width + x
 
-            if len(color) == 4 and color[3] != 255:
-                color_below = self._screen_pixels[index]
-                color = _combine_alpha(color, color_below)
-                
             if z is not None:
-                if z < self.depth_buffer[index]:
+                if z < self.depth_buffer[index] or self.depth_alpha[index] != 255:
+                    alpha = color[3]
+                    if alpha != 255:
+                        color_below = self._screen_pixels[index]
+                        color = _combine_alpha(color, color_below)
+
                     mult = round(1 - depth_intensity * z, depth_accuracy)
+
                     self.depth_buffer[index] = z
+                    self.depth_alpha[index] = alpha
+
                     self._screen_pixels[index] = tuple(
                         round_int(color[i] * mult)
                         for i in range(3)
                     )
+                    
             else:
+                alpha = color[3]
+                if alpha != 255:
+                    color_below = self._screen_pixels[index]
+                    color = _combine_alpha(color, color_below)
+
                 self._screen_pixels[index] = tuple(
                     round_int(color[i])
                     for i in range(3)
@@ -480,6 +493,7 @@ class TCanvas:
         """
 
         self.depth_buffer = np.full((self.total_pixels), np.inf)
+        self.depth_alpha = np.full((self.total_pixels), 255)
         
             
     # Transformation & image processing
