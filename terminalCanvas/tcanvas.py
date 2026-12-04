@@ -100,27 +100,37 @@ def _get_background_color(color: tuple[int, int, int]) -> str:
 
 def _combine_alpha(
         c_top: tuple[int, int, int, int],
-        c_bot: tuple[int, int, int]
+        c_bot: tuple[int, int, int, int],
+        a_top: int | float = 255,
+        a_bot: int | float = 255,
 ) -> tuple[int, int, int]:
     """
-    Returns the RGB color formed by blending two colors, one of which is translucent (alpha < 255).
+    Returns the RGB color formed by blending two colors.
 
-    `c_top` should be the color laying above `c_bot` and should have an additional value for alpha.
+    `c_top` should be the color laying above `c_bot`.
 
     Parameters:
     - c_top: tuple[int, int, int, int]
-    - c_bot: tuple[int, int, int]
+    - c_bot: tuple[int, int, int, int]
+    - a_top: int | float = 255
+    - a_bot: int | float = 255
 
     Returns:
     - tuple[int, int, int]
     """
 
-    alpha = 1/255 * c_top[3]
-    c_combined = [
-        (alpha*c_top[i] + (1-alpha)*c_bot[i])
+    if a_top == 255: return c_top[:3]
+    elif a_top == 0: return c_bot[:3]
+
+    a_top = a_top / 255
+    a_bot = a_bot / 255
+    
+    a_combined = a_top + a_bot*(1 - a_top)
+    c_combined = tuple(
+        (c_top[i]*a_top + c_bot[i]*a_bot*(1 - a_top)) / a_combined
         for i in range(3)
-    ]
-    return tuple(c_combined)
+    )
+    return c_combined
 
 # ---------------
 # Terminal canvas
@@ -220,46 +230,46 @@ class TCanvas:
         x += self._x_off
         y += self._y_off
 
+        if not self._in_range(x, y): return
+
         width = self.width
         depth_intensity = self.depth_intensity
         depth_accuracy = self.depth_accuracy
         
-        '''
         if len(color) < 3:
-            raise Exception("Missing color arguments. Must be an iterable with RGB values.")
-        '''
-        color = tuple(list(color) + [255] * (4 - len(color)))
+            raise ValueError("Missing color arguments. Must be a tuple of 3 entries (RGB) or 4 entries (RGBA).")
+        if not isinstance(color, tuple):
+            raise TypeError("Color cannot be a list. Must be a TUPLE of 3 entries (RGB) or 4 entries (RGBA).")
         
-        if self._in_range(x, y):
-            index = y * width + x
+        alpha = 255 if len(color) != 4 else color[3]
+        if alpha == 0: return
 
-            if z is not None:
-                if z < self.depth_buffer[index] or self.depth_alpha[index] != 255:
-                    alpha = color[3]
-                    if alpha != 255:
-                        color_below = self._screen_pixels[index]
-                        color = _combine_alpha(color, color_below)
+        index = y * width + x
 
-                    mult = round(1 - depth_intensity * z, depth_accuracy)
+        if z is not None:
+            df = self._depth_buffer[index]
+            dc = self._depth_color[index]
+            da = dc[3]
 
-                    self.depth_buffer[index] = z
-                    self.depth_alpha[index] = alpha
+            if z >= df and da == 255: return
 
-                    self._screen_pixels[index] = tuple(
-                        round_int(color[i] * mult)
-                        for i in range(3)
-                    )
-                    
+            color_screen = dc[:3]
+            
+            if z < df:
+                new_color = _combine_alpha(color, color_screen, alpha, da)
+                self._depth_buffer[index] = z
+                self._depth_color[index] = color[:3] + (alpha,)
             else:
-                alpha = color[3]
-                if alpha != 255:
-                    color_below = self._screen_pixels[index]
-                    color = _combine_alpha(color, color_below)
+                new_color = _combine_alpha(color_screen, color, da, alpha)
 
-                self._screen_pixels[index] = tuple(
-                    round_int(color[i])
-                    for i in range(3)
-                )
+            mult = round(1 - depth_intensity * z, depth_accuracy)
+            self._screen_pixels[index] = tuple(new_color[i] * mult for i in range(3))
+                
+        else:
+            color_screen = self._screen_pixels[index]
+            new_color = _combine_alpha(color, color_screen, alpha, 255)
+
+            self._screen_pixels[index] = new_color
 
     def draw(
             self,
@@ -492,8 +502,8 @@ class TCanvas:
         Unless there's a specific circumstance where you need to reset the buffer midway through drawing, you don't need to call this method at all.
         """
 
-        self.depth_buffer = np.full((self.total_pixels), np.inf)
-        self.depth_alpha = np.full((self.total_pixels), 255)
+        self._depth_buffer = np.full((self.total_pixels), np.inf)
+        self._depth_color = [self._background_color + (255,)] * self.total_pixels
         
             
     # Transformation & image processing
@@ -1042,28 +1052,27 @@ class TCanvasUI(TCanvas):
         x += self._x_off
         y += self._y_off
 
+        if not self._in_range(x, y): return
+
         width = self.width
 
-        if background_color is None: background_color = color
-        
-        if self._in_range(x, y):
-            if len(color) == 4 and color[3] != 255:
-                color_below = self._screen_pixels[y*width + x][0:3]
-                color = _combine_alpha(color, color_below)
+        if len(color) < 3:
+            raise ValueError("Missing color arguments. Must be a tuple of 3 entries (RGB) or 4 entries (RGBA).")
+        if not isinstance(color, tuple):
+            raise TypeError("Color cannot be a list. Must be a TUPLE of 3 entries (RGB) or 4 entries (RGBA).")
 
-            if len(background_color) == 4 and background_color[3] != 255:
-                background_color_below = self._screen_pixels[y*width + x][4:7]
-                background_color = _combine_alpha(background_color, background_color_below)
-                
-            self._screen_pixels[y*width + x] = (
-                round_int(color[0]),
-                round_int(color[1]),
-                round_int(color[2]),
-                char,
-                round_int(background_color[0]),
-                round_int(background_color[1]),
-                round_int(background_color[2]),
-            )
+        bg_color = color if background_color is None else background_color
+
+        color_alpha = 255 if len(color) != 4 else color[3]
+        color_screen = self._screen_pixels[y*width + x][0:3]
+        new_color = _combine_alpha(color, color_screen, color_alpha)
+
+        bg_color_alpha = 255 if len(bg_color) != 4 else bg_color[3]
+        bg_color_screen = self._screen_pixels[y*width + x][4:7]
+        new_bg_color = _combine_alpha(bg_color, bg_color_screen, bg_color_alpha)
+            
+        self._screen_pixels[y*width + x] = (*new_color, char, *new_bg_color)
+
 
     def show(self, cursor: bool = False, lock_to_terminal: bool = False) -> None:
         """
