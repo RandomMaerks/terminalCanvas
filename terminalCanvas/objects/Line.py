@@ -3,9 +3,45 @@ from ..Coord import Coord
 
 class Line(BaseObject):
     """
-    Bresenham's line algorithm, with thickness implemented.
+    A 2D line with thickness. Works with TCanvas and TCanvasUI. Does not work with Camera.
 
-    Original implementation from Armin Joachimsmeyer:
+    You can specify the start (x1, y1) and end (x2, y2) points of the line, as well as
+    the color and thickness. All parameters have a default value, so you don't have to
+    specify everything.
+
+    `Line` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1, x2, y2)` which sets all the xy values at once.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+
+        line = tc.Line(0, 0, canvas.width-1, canvas.height-1)
+        line.set_thickness(3)
+
+        canvas.draw(line)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `x2: int | float = 0`
+    - `y2: int | float = 0`
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+    - `thickness: int = 1`
+
+    Public methods:
+    - `set_points(x1, y1, x2, y2)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_thickness(thickness: int)`
+
+    NOTE: The original implementation of `Line` is from Armin Joachimsmeyer:
     https://github.com/ArminJo/Arduino-BlueDisplay/blob/master/src/LocalGUI/ThickLine.hpp
     """
 

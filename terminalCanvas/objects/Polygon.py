@@ -3,6 +3,58 @@ from ..Coord import Coord
 from ..helper import *
 
 class Polygon(BaseObject):
+    """
+    A 2D polygon. Works with TCanvas and TCanvasUI. Does not work with Camera.
+
+    You can specify all (2D) vertices of the polygon in a list, the order of which is
+    incredibly important, as well as the color. All parameters have a default value,
+    so you don't have to specify everything.
+
+    The data type of each vertex must be iterable and ordered, and exactly two entries
+    can exist per vertex corresponding to the x and y values. For example, `(2, 3)` (tuple)
+    and `[-1, 2]` (list) are both accepted, but `{1, 0}` (set) is not.
+
+    `Polygon` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(points)` where you have to pass in a list of vertices.
+
+    NOTE: If a section of the polygon overlaps another, the overlapping part will be
+    negated and empty. If three sections overlap each other, it will be filled again.
+    
+    Example:
+
+    .. code-block:: python
+
+        from math import sin, cos, radians
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+
+        r = 30
+        points = [
+            (
+                r * sin(radians(i)) + canvas.width_center,
+                r * cos(radians(i)) + canvas.height_center,
+            )
+            for i in range(-180, 180, 60)
+        ]
+        polygon = tc.Polygon(points)
+        polygon.set_color((0, 255, 100))
+
+        canvas.draw(polygon)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `points: list = None`
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+
+    Public methods:
+    - `add_points(point: tuple[int | float, int | float])`
+    - `set_points(points: list)`
+    - `set_color(color: tuple[int, int, int, int])`
+    """
+
     def __init__(
             self,
             points: list = None,

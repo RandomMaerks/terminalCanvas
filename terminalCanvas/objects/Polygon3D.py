@@ -3,6 +3,52 @@ from ..Coord import Coord
 from ..helper import *
 
 class Polygon3D(BaseObject):
+    """
+    A 3D polygon. Works with TCanvas and Camera, and can be displayed on TCanvasUI.
+
+    NOTE: Polygon3D is only meant for internal use in Camera for triangle clipping.
+    Drawing behaviour is quite ambiguous regardless of the fact that the polygon is planar.
+
+    You can specify all (3D) vertices of the polygon in a list, the order of which is
+    incredibly important, as well as the color. All parameters have a default value,
+    so you don't have to specify everything.
+
+    The data type of each vertex must be iterable and ordered, and exactly three entries
+    can exist per vertex corresponding to the x and y values. For example, `(2, 3, 4)`
+    (tuple) and `[-1, 2, -3]` (list) are both accepted, but `{1, 0, -1}` (set) is not.
+
+    `Polygon3D` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(points)` where you have to pass in a list of vertices.
+
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+        camera = tc.Camera(3, 3, 3, -0.65, 2.35, 0)
+
+        plane = tc.Polygon3D(
+            [(1, 0, 1), (1, 0, -1), (-1, 0, -1), (-1, 0, 1)],
+            color = (255, 255, 0)
+        )
+
+        canvas.draw(plane, camera)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `points: list = None`
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+
+    Public methods:
+    - `add_points(point: tuple[int | float, int | float, int | float])`
+    - `set_points(points: list)`
+    - `set_color(color: tuple[int, int, int, int])`
+    """
+
     def __init__(
             self,
             points: list = None,

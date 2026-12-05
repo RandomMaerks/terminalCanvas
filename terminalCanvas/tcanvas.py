@@ -323,7 +323,8 @@ class TCanvas:
         """
         Displays the canvas onto the terminal.
 
-        `cursor` shows the cursor while printing to the terminal. By default, this is set to False. This is purely visual and does not affect performance.
+        `cursor` shows the cursor while printing to the terminal.
+        By default, this is set to False. This is purely visual and does not affect performance.
 
         `lock_to_terminal` limits the canvas resolution to the current terminal resolution.
         This is particularly useful if the canvas resolution is bigger than that of the terminal.
@@ -438,10 +439,12 @@ class TCanvas:
 
     def end(self, clear_all: bool = False) -> None:
         """
-        Allows the terminal to return to its regular state. Particularly useful after using `show()` or after an exception.
-        More specifically, it prints out a few ANSI escape sequences to hopefully reset the color modes and cursor visibility state.
+        Allows the terminal to return to its regular state. Particularly useful after using
+        `show()` or after an exception. More specifically, it prints out a few ANSI escape
+        sequences to hopefully reset the color modes and cursor visibility state.
 
-        `clear_all` clears the entire screen if set to True. By default, it is set to False, which leaves the entire canvas above the command line.
+        `clear_all` clears the entire screen if set to True.
+        By default, it is set to False, which leaves the entire canvas above the command line.
 
         Parameters:
         - clear_all: bool = False
@@ -499,7 +502,8 @@ class TCanvas:
         Resets the depth buffer of the canvas. Particularly useful with 3D objects.
 
         This is called automatically by `clear()`.
-        Unless there's a specific circumstance where you need to reset the buffer midway through drawing, you don't need to call this method at all.
+        Unless there's a specific circumstance where you need to reset the buffer midway through drawing,
+        you don't need to call this method at all.
         """
 
         self._depth_buffer = np.full((self.total_pixels), np.inf)
@@ -553,8 +557,9 @@ class TCanvas:
         By default, the origin is on the top left.
         Every time you put the coordinate of a point or vertice at (0, 0), it will be at the top left.
 
-        Translating the canvas to something like (canvas.width_center, canvas.height_center) will move the origin to that center,
-        and putting the coordinate of a point or vertice at (0, 0) will now make it appear at the center instead.
+        Translating the canvas to something like (canvas.width_center, canvas.height_center)
+        will move the origin to that center, and putting the coordinate of a point or vertice at
+        (0, 0) will now make it appear at the center instead.
 
         This method is "destructive", not "additive". It replaces the shifting, not add to it.
 

@@ -17,8 +17,8 @@ class Camera:
             hFOV: int = 90, vFOV: int = 90
     ) -> None:
 
-        self.position = np.array([x, y, z])
-        self.angle = np.array([ax, ay, az])
+        self.position = np.array([x, y, z], dtype=np.float64)
+        self.angle = np.array([ax, ay, az], dtype=np.float64)
 
         self._prev_angle = self.angle
         self._get_rotation_matrix()

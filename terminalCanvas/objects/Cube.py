@@ -7,6 +7,50 @@ from ..Coord import Coord
 from ..helper import *
 
 class Cube(BaseCompoundObject):
+    """
+    A 3D cube. Works with TCanvas and Camera, and can be displayed on TCanvasUI.
+
+    You can specify the 3D coordinate of the cube center with x1, y1, and z1, as well
+    as the side length, mode (either "solid" for opaque faces, or "frame" for edges only),
+    and color. All parameters have a default value, so you don't have to specify everything.
+
+    `Cube` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1, z1)` which sets all the xyz values at once.
+    
+    Since `Cube` is a 3D object, you can (and should) use it with a camera.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+        camera = tc.Camera(3, 3, 3, -0.65, 2.35, 0)
+
+        cube = tc.Cube(length=1)
+        cube.set_color((100, 100, 100))
+
+        canvas.draw(cube, camera)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `z1: int | float = 0`
+    - `length: int | float = 1.0`
+    - `mode: str = "solid"` (accepted values: "solid", "frame")
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+
+    Public methods:
+    - `set_points(x1, y1, z1)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_length(length: int | float)`
+    - `set_mode(mode: str)`
+    """
+
     def __init__(
             self,
             x1: int | float = 0, y1: int | float = 0, z1: float = 0,

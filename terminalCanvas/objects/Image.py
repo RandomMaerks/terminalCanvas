@@ -5,6 +5,49 @@ from .BaseObject import BaseObject
 from ..Coord import Coord
 
 class Image(BaseObject):
+    """
+    A 2D image. Works with TCanvas and TCanvasUI. Does not work with Camera.
+
+    You can specify the top-left (x1, y1) coordinate of the image, as well as the image
+    source file (absolute or relative), and the size (width and height). All parameters
+    have a default value, so you don't have to specify everything.
+
+    By default, `size` will be `None`, which means the original dimension of the image
+    is preserved. You can resize it to a specific dimension by passing a tuple with values
+    (width, height) to the `size` argument.
+
+    `Image` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1)` which sets all the xy values at once.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+
+        # The referenced "./hello.png" is not a real image file.
+        image = tc.Image(image_dir="./hello.png")
+        image.set_points(3, 4)
+
+        canvas.draw(image)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `image_dir: str = None`
+    - `size: tuple[int, int] | None = None`
+
+    Public methods:
+    - `set_points(x1, y1)`
+    - `set_image_dir(image_dir: str)`
+    - `set_size(size: tuple[int, int])`
+    """
+
     def __init__(
             self,
             x1: int | float = 0, y1: int | float = 0,

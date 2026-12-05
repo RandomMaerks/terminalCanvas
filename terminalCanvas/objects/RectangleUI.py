@@ -2,6 +2,54 @@ from .BaseObject import BaseObject
 from ..Coord import Coord
 
 class RectangleUI(BaseObject):
+    """
+    A UI / text-based rectangle. Works with and TCanvasUI. Does not work with TCanvas.
+
+    You can specify the top-left (x1, y1) and bottom-right coordinates (x2, y2) of the
+    bounding box of the rectangle, as well as the drawing mode, printed character ("solid"
+    mode only), color, and background color. All parameters have a default value, so you
+    don't have to specify everything.
+
+    `RectangleUI` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1, x2, y2)` which sets all the xy values at once.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvasUI()
+
+        rect = tc.RectangleUI(1, 1, canvas.width-2, canvas.height-2)
+        rect.set_mode("frame_double")
+
+        canvas.draw(rect)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `x2: int | float = 0`
+    - `y2: int | float = 0`
+    - `mode: str = "solid"` (accepted values: "solid", "frame", "frame_bold", 
+                                                "frame_round", "frame_double",
+                                                "block_out", "block_in",
+                                                "block_thick", "block_even",)
+    - `char: str = "█"`
+    - `color: tuple[int, int, int, int] = (255, 255, 255, 255)`
+    - `background_color: tuple[int, int, int, int] = (0, 0, 0, 0)`
+
+    Public methods:
+    - `set_points(x1, y1, x2, y2)`
+    - `set_char(char: str)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_mode(mode: str)`
+    - `set_background_color(color: tuple[int, int, int, int])`
+    """
+
     def __init__(
             self, 
             x1: int | float = 0, y1: int | float = 0, 

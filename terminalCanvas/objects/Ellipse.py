@@ -3,6 +3,47 @@ from ..Coord import Coord
 from ..helper import *
 
 class Ellipse(BaseObject):
+    """
+    A 2D ellipse. Works with TCanvas and TCanvasUI. Does not work with Camera.
+
+    You can specify the top-left (x1, y1) and bottom-right coordinates (x2, y2) of the
+    bounding box of the ellipse, as well as the drawing mode (either "solid" for filled
+    ellipse, or "outline"), and color. All parameters have a default value, so you don't
+    have to specify everything.
+
+    `Ellipse` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1, x2, y2)` which sets all the xy values at once.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+
+        ellipse = tc.Ellipse(0, 0, canvas.width-1, canvas.height-1)
+        ellipse.set_color((255, 0, 0))
+
+        canvas.draw(ellipse)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `x2: int | float = 0`
+    - `y2: int | float = 0`
+    - `mode: str = "solid"` (accepted values: "solid", "outline")
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+
+    Public methods:
+    - `set_points(x1, y1, x2, y2)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_mode(mode: str)`
+    """
+
     def __init__(
             self,
             x1: int | float = 0, y1: int | float = 0, 
