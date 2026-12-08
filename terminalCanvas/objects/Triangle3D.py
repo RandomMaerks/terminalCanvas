@@ -5,6 +5,99 @@ from ..Coord import Coord
 from ..helper import *
 
 class Triangle3D(BaseObject):
+    """
+    A 3D triangle. Works with TCanvas and Camera, and can be displayed on TCanvasUI.
+
+    You can specify the xyz coordinates of the 3 vertices of the triangle, as well as its
+    color and backface culling mode. All parameters have a default value, so you don't have
+    to specify everything.
+
+    `Triangle3D` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1, z1, x2, y2, z2, x3, y3, z3)` which sets all the xy values at once.
+
+    You can also set a texture to your triangle with the `set_texture()` method. Keep in
+    mind a few things:
+    - First argument is always the texture, which is an instance of the `Texture` class.
+      Create one first by using `texture = terminalCanvas.Texture("path/to/texture.png")`.
+    - By default, the bottom-left triangle half of the texture will be mapped to your
+      triangle. However, you can change the three anchor points of the texture.
+        - For example, anchor_1 at (0.5, 0.5) will map (x1, y1) (first vertex of your
+        triangle without the z value) to (0.5, 0.5) (center of your texture atlas).
+    - Texture coordinate is always normalised, meaning its xy values always fall between
+      0 and 1, where 0 is the minimum value and 1 being the maximum. Going outside this
+      bound will result in an exception.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+        canvas.depth_intensity = 0.05
+        camera = tc.Camera(3, 3, 3, -0.65, 2.35, 0)
+
+        color = (155, 200, 255)
+
+        tri1 = tc.Triangle3D(
+            1, 1, 1,
+            1, 1, -1,
+            0, -1, 0,
+            color = color,
+        )
+        tri2 = tc.Triangle3D(
+            1, 1, -1,
+            -1, 1, -1,
+            0, -1, 0,
+            color = color,
+        )
+        tri3 = tc.Triangle3D(
+            -1, 1, -1,
+            -1, 1, 1,
+            0, -1, 0,
+            color = color,
+        )
+        tri4 = tc.Triangle3D(
+            -1, 1, 1,
+            1, 1, 1,
+            0, -1, 0,
+            color = color,
+        )
+
+        canvas.draw(tri1, camera)
+        canvas.draw(tri2, camera)
+        canvas.draw(tri3, camera)
+        canvas.draw(tri4, camera)
+
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `z1: int | float = 0`
+    - `x2: int | float = 0`
+    - `y2: int | float = 0`
+    - `z2: int | float = 0`
+    - `x3: int | float = 0`
+    - `y3: int | float = 0`
+    - `z3: int | float = 0`
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+    - `backface_culling: bool = False`
+
+    Public methods:
+    - `set_points(x1, y1, z1, x2, y2, z2, x3, y3, z3)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_backface_culling(backface_culling: bool)`
+    - `set_texture(
+        texture: Texture,
+        anchor_1: tuple[float, float] = (0, 0),
+        anchor_2: tuple[float, float] = (0, 1),
+        anchor_3: tuple[float, float] = (1, 1),
+        )`
+    """
+
     def __init__(
             self,
             x1: int | float = 0, y1: int | float = 0, z1: float = 0, 

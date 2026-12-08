@@ -3,6 +3,70 @@ from ..Coord import Coord
 from ..fonts import font_5x7
 
 class Text(BaseObject):
+    """
+    A 2D textbox. Works with TCanvas and TCanvasUI. Does not work with Camera.
+
+    You can specify the 2D coordinate (x1, y1) of the textbox anchor point, as well as
+    the font, message / text content, letter spacing, x and y anchors, and color. All 
+    parameters have a default value, so you don't have to specify everything.
+
+    By default, a 5x7 bitmap monospace font will be chosen. You can import 
+    `terminalCanvas.fonts.<font_name>` where the font names are `font_4x6` and `font_6x10`.
+    There is also a conversion tool for reading .bdf font files.
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+        from terminalCanvas.fonts import font_4x6, from_bdf
+        
+        text = tc.Text(message="hello world", font=font_4x6)
+
+        font = from_bdf("./lemon.bdf")
+        text.set_font(font)
+
+    `Text` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1)` which sets all the xy values at once.
+
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvas()
+
+        text = tc.Text(
+            canvas.width_center, canvas.height_center,
+            anchor_x = "center",
+            anchor_y = "center",
+        )
+        text.set_message("hello world")
+
+        canvas.draw(text)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `message: str = ""`
+    - `font: dict = None`
+    - `spacing: int = 0`
+    - `anchor_x: str = "left"` (accepted values: "left", "center", "right")
+    - `anchor_y: str = "top"` (accepted values: "top", "center", "bottom")
+    - `color: tuple[int, int, int, int] = (0, 0, 0, 255)`
+
+    Public methods:
+    - `set_points(x1, y1)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_message(message: str)`
+    - `set_font(font: dict)`
+    - `set_spacing(spacing: int)`
+    - `set_anchor_x(anchor_x: str)`
+    - `set_anchor_y(anchor_y: str)`
+    """
+
     def __init__(
             self, 
             x1: int | float = 0, y1: int | float = 0, 
@@ -44,6 +108,8 @@ class Text(BaseObject):
         y_curr = y1
         
         for message in messages:
+            if not message: continue
+
             text_lines = []
             total_width = 0
             glyph = []

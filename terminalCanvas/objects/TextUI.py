@@ -4,6 +4,58 @@ from .BaseObject import BaseObject
 from ..Coord import Coord
 
 class TextUI(BaseObject):
+    """
+    A UI textbox. Works with and TCanvasUI. Does not work with TCanvas.
+
+    You can specify the 2D coordinate (x1, y1) of the textbox anchor point, as well as
+    the message / text content, x anchor, maximum width and height, long text cutoff mode,
+    and color. All parameters have a default value, so you don't have to specify everything.
+
+    `TextUI` has a few setter methods, usually named `set_<attribute_name>()` where the
+    attribute names are the same as the parameter names seen below, with the exception
+    of `set_points(x1, y1)` which sets all the xy values at once.
+    
+    Example:
+
+    .. code-block:: python
+
+        import terminalCanvas as tc
+
+        canvas = tc.TCanvasUI()
+
+        text = tc.TextUI(
+            1, 1,
+            max_width = 20,
+            color = (255, 255, 0)
+        )
+        text.set_message("The quick brown fox jumps over the lazy dog.")
+
+        canvas.draw(text)
+        canvas.show()
+        canvas.end()
+
+    Parameters:
+    - `x1: int | float = 0`
+    - `y1: int | float = 0`
+    - `message: str = ""`
+    - `anchor_x: str = "left"` (accepted values: "left", "center", "right")
+    - `max_width: int = None`
+    - `max_height: int = None`
+    - `cutoff: str = "whole"` (accepted values: "naive", "whole")
+    - `color: tuple[int, int, int, int] = (255, 255, 255, 255)`
+    - `background_color: tuple[int, int, int, int] = (0, 0, 0, 0)`
+
+    Public methods:
+    - `set_points(x1, y1)`
+    - `set_color(color: tuple[int, int, int, int])`
+    - `set_message(message: str)`
+    - `set_anchor_x(anchor_x: str)`
+    - `set_max_width(max_width: int)`
+    - `set_max_height(max_height: int)`
+    - `set_cutoff(cutoff: str)`
+    - `set_background_color(background_color: tuple[int, int, int, int])`
+    """
+
     def __init__(
             self, 
             x1: int | float = 0, y1: int | float = 0, 
