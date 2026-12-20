@@ -127,7 +127,7 @@ class Text(BaseObject):
                 offset_x = glyph_data.get("offset_x", 0)
                 offset_y = glyph_data.get("offset_y", 0)
                 
-                charWidth = len(glyph[0])
+                char_width = len(glyph[0])
 
                 kern = kerning_info.get(f"{message[index-1]}{char}", 0) if index > 0 else 0
 
@@ -142,7 +142,7 @@ class Text(BaseObject):
                         ])
                     text_lines.append(line)
 
-                total_offset = charWidth + spacing + kern + next_x + offset_x
+                total_offset = char_width + spacing + kern + next_x + offset_x
                 
                 x_curr += total_offset
                 total_width += total_offset
