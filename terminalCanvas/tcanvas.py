@@ -238,9 +238,9 @@ class TCanvas:
         
         if len(color) < 3:
             raise ValueError("Missing color arguments. Must be a tuple of 3 entries (RGB) or 4 entries (RGBA).")
-        if not isinstance(color, tuple):
-            raise TypeError("Color cannot be a list. Must be a TUPLE of 3 entries (RGB) or 4 entries (RGBA).")
         
+        color = tuple(color)
+
         alpha = 255 if len(color) != 4 else color[3]
         if alpha == 0: return
 
@@ -1063,8 +1063,8 @@ class TCanvasUI(TCanvas):
 
         if len(color) < 3:
             raise ValueError("Missing color arguments. Must be a tuple of 3 entries (RGB) or 4 entries (RGBA).")
-        if not isinstance(color, tuple):
-            raise TypeError("Color cannot be a list. Must be a TUPLE of 3 entries (RGB) or 4 entries (RGBA).")
+        
+        color = tuple(color)
 
         bg_color = color if background_color is None else background_color
 
