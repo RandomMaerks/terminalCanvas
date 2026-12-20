@@ -42,7 +42,7 @@ class Sprite(BaseObject):
             (0, 1, (0, 0, 0)),
             (0, -1, (0, 0, 0))
         ]
-        sprite = tc.Sprite(canvas.width_center, canvas.height_center)
+        sprite = tc.Sprite(canvas.half_width, canvas.half_heightr)
         sprite.set_sprite(sprite_data)
 
         canvas.draw(sprite)

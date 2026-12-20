@@ -114,7 +114,7 @@ class Camera:
             raise TypeError(f"{type(object)} is not a 3D object, thus cannot be used with Camera.")
 
         width, height = canvas.width, canvas.height
-        width_center, height_center = canvas.width_center, canvas.height_center
+        half_width, half_heightr = canvas.half_width, canvas.half_heightr
         scale = max(width, height) * self.scale_mult
 
         pos = self.position
@@ -223,7 +223,7 @@ class Camera:
         # Drawing and finalising
 
         temp_xOff, temp_yOff = canvas._x_off, canvas._y_off
-        canvas.translate(width_center, height_center)
+        canvas.translate(half_width, half_heightr)
         canvas.draw(new_obj)
         canvas.translate(temp_xOff, temp_yOff)
 

@@ -102,7 +102,7 @@ All classes and functions provided by the public API will now be called using th
 canvas = tc.TCanvas()
 ```
 
-This is the canvas you'll be using to draw. You can get the resolution of the canvas by calling `canvas.width` or `canvas.height`, as well as the precalculated `canvas.width_center` and `canvas.height_center` for the centres.
+This is the canvas you'll be using to draw. You can get the resolution of the canvas by calling `canvas.width` or `canvas.height`, as well as the precalculated `canvas.half_width` and `canvas.half_heightr` for the centres.
 
 Some properties of the canvas can be changed. For example, to change the background colour, use the `background()` method of `TCanvas`, which requires a three-item tuple representing the desired RGB value.
 

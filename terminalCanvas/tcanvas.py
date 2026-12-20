@@ -154,7 +154,7 @@ class TCanvas:
 
     There are also certain attributes you can either access or modify:
     - `canvas.width` and `canvas.height`, the canvas resolution
-    - `canvas.width_center` and `canvas.height_center`, half of the canvas' width and height respectively
+    - `canvas.half_width` and `canvas.half_heightr`, half of the canvas' width and height respectively
     - `canvas.depth_intensity`, the depth intensity for 3D objects. The higher the number, the darker high-z objects are
     """
 
@@ -180,8 +180,8 @@ class TCanvas:
 
         self.total_pixels = self.width * self.height
 
-        self.width_center = self.width // 2
-        self.height_center = self.height // 2
+        self.half_width = self.width // 2
+        self.half_heightr = self.height // 2
 
         self._screen_pixels = []
         self._screen_buffer = []
@@ -344,7 +344,7 @@ class TCanvas:
         ]
 
         width = self.width
-        height_center = self.height_center
+        half_heightr = self.half_heightr
         append = display.append
         sys_write = sys.stdout.write
         sys_flush = sys.stdout.flush
@@ -358,9 +358,9 @@ class TCanvas:
         if lock_to_terminal:
             x_range, y_range = shutil.get_terminal_size()
             x_range = min(width, x_range)
-            y_range = min(height_center, (y_range // 2) * 2 - 1)
+            y_range = min(half_heightr, (y_range // 2) * 2 - 1)
         else:
-            x_range, y_range = width, height_center
+            x_range, y_range = width, half_heightr
 
         for y in range(y_range):
             yIndex = y * 2
@@ -400,7 +400,7 @@ class TCanvas:
                         last_p1 = p1
                         last_p2 = p2
 
-            if y < height_center-1: append("\n")
+            if y < half_heightr-1: append("\n")
 
         append(_COLOR_RESET)
 
@@ -488,8 +488,8 @@ class TCanvas:
 
         self.total_pixels = self.width * self.height
 
-        self.width_center = self.width//2
-        self.height_center = self.height//2
+        self.half_width = self.width//2
+        self.half_heightr = self.height//2
 
         self._screen_pixels = []
         self.clear()
@@ -557,7 +557,7 @@ class TCanvas:
         By default, the origin is on the top left.
         Every time you put the coordinate of a point or vertice at (0, 0), it will be at the top left.
 
-        Translating the canvas to something like (canvas.width_center, canvas.height_center)
+        Translating the canvas to something like (canvas.half_width, canvas.half_heightr)
         will move the origin to that center, and putting the coordinate of a point or vertice at
         (0, 0) will now make it appear at the center instead.
 
@@ -980,7 +980,7 @@ class TCanvasUI(TCanvas):
 
     There are also certain attributes you can either access or modify:
     - `canvas.width` and `canvas.height`, the canvas resolution
-    - `canvas.width_center` and `canvas.height_center`, half of the canvas' width and height respectively
+    - `canvas.half_width` and `canvas.half_heightr`, half of the canvas' width and height respectively
     """
 
     def __init__(
@@ -1005,8 +1005,8 @@ class TCanvasUI(TCanvas):
 
         self.total_pixels = self.width * self.height
 
-        self.width_center = self.width//2
-        self.height_center = self.height//2
+        self.half_width = self.width//2
+        self.half_heightr = self.height//2
 
         self._screen_pixels = []
         self._screen_buffer = []
@@ -1186,8 +1186,8 @@ class TCanvasUI(TCanvas):
 
         self.total_pixels = self.width * self.height
 
-        self.width_center = self.width//2
-        self.height_center = self.height//2
+        self.half_width = self.width//2
+        self.half_heightr = self.height//2
 
         self._screen_pixels = []
         self.clear()

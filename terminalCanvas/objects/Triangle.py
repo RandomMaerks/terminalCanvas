@@ -36,7 +36,7 @@ class Triangle(BaseObject):
         canvas = tc.TCanvas()
 
         triangle = tc.Triangle(
-            canvas.width_center, 0,
+            canvas.half_width, 0,
             0, canvas.height - 1,
             canvas.width - 1, canvas.height - 1,
         )

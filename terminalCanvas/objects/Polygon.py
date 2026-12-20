@@ -33,8 +33,8 @@ class Polygon(BaseObject):
         r = 30
         points = [
             (
-                r * sin(radians(i)) + canvas.width_center,
-                r * cos(radians(i)) + canvas.height_center,
+                r * sin(radians(i)) + canvas.half_width,
+                r * cos(radians(i)) + canvas.half_heightr,
             )
             for i in range(-180, 180, 60)
         ]
