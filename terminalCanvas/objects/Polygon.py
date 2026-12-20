@@ -34,7 +34,7 @@ class Polygon(BaseObject):
         points = [
             (
                 r * sin(radians(i)) + canvas.half_width,
-                r * cos(radians(i)) + canvas.half_heightr,
+                r * cos(radians(i)) + canvas.half_height,
             )
             for i in range(-180, 180, 60)
         ]

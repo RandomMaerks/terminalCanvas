@@ -26,7 +26,7 @@ class RegularPolygon(BaseObject):
         canvas = tc.TCanvas()
 
         polygon = tc.RegularPolygon(
-            canvas.half_width, canvas.half_heightr,
+            canvas.half_width, canvas.half_height,
             radius = 30,
             color = (0, 255, 255),
         )

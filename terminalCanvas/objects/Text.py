@@ -37,7 +37,7 @@ class Text(BaseObject):
         canvas = tc.TCanvas()
 
         text = tc.Text(
-            canvas.half_width, canvas.half_heightr,
+            canvas.half_width, canvas.half_height,
             anchor_x = "center",
             anchor_y = "center",
         )
