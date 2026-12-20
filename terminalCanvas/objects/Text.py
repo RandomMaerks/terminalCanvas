@@ -86,6 +86,7 @@ class Text(BaseObject):
         self.spacing = spacing
         self.anchor_x, self.anchor_y = anchor_x, anchor_y
         self.color = color
+        self._glyph_cache = {}
         self._build()
 
     def _build(self):
@@ -97,70 +98,74 @@ class Text(BaseObject):
         font = self.font
         spacing = self.spacing
         anchor_x, anchor_y = self.anchor_x, self.anchor_y
-        color = self.color   
+        color = self.color
+
+        glyph_cache = self._glyph_cache
 
         if font is None:
             font = font_5x7
 
-        kerning_info = font.get("kerning", dict())
-        
         x_curr = x1
         y_curr = y1
         
         for message in messages:
             if not message: continue
 
-            text_lines = []
-            total_width = 0
-            glyph = []
+            all_glyph_data = {}
+            char_height = 0
 
             for index, char in enumerate(message):
                 if char not in font:
                     x_curr += 4 + spacing
-                    total_width += 4 + spacing
                     continue
 
-                glyph_data = font.get(char)
+                pixel_data = []
 
-                glyph = glyph_data.get("bitmap")
-                next_x = glyph_data.get("next_x", 0)
-                offset_x = glyph_data.get("offset_x", 0)
-                offset_y = glyph_data.get("offset_y", 0)
-                
-                char_width = len(glyph[0])
+                if char not in glyph_cache:
+                    glyph_data = font.get(char)
 
-                kern = kerning_info.get(f"{message[index-1]}{char}", 0) if index > 0 else 0
+                    glyph = glyph_data.get("bitmap")
+                    next_x = glyph_data.get("next_x", 0)
+                    offset_x = glyph_data.get("offset_x", 0)
 
-                for y, row in enumerate(glyph):
-                    line = []
-                    for x, data in enumerate(row):
-                        line.append([
-                            data, 
-                            x_curr + x + kern + offset_x, 
-                            y_curr + y + offset_y,
-                            color
-                        ])
-                    text_lines.append(line)
+                    char_height = max(char_height, len(glyph))
+                    char_width = len(glyph[0])
 
-                total_offset = char_width + spacing + kern + next_x + offset_x
-                
-                x_curr += total_offset
-                total_width += total_offset
-            
-            x_curr = x1
-            y_curr += len(glyph)
+                    for y, row in enumerate(glyph):
+                        for x, data in enumerate(row):
+                            if data == ' ': continue
+                            pixel_data.append((x + offset_x, y))
+                    
+                    glyph_cache[char] = (
+                        pixel_data,
+                        char_width, char_height,
+                        next_x, offset_x
+                    )
+                else:
+                    pixel_data, char_width, char_height, next_x, offset_x = glyph_cache.get(char)
+
+                all_glyph_data[(x_curr, y_curr)] = pixel_data
+                x_curr += char_width + spacing + next_x + offset_x
+
+            total_width = x_curr - x1
+            total_height = char_height
 
             if anchor_x == "left": xOff = 0
-            elif anchor_x == "center": xOff = -(total_width)//2
-            elif anchor_x == "right": xOff = -(total_width)
+            elif anchor_x == "center": xOff = -total_width // 2
+            elif anchor_x == "right": xOff = -total_width
 
             if anchor_y == "top": yOff = 0
-            elif anchor_y == "center": yOff = -len(text_lines[0])//2
-            elif anchor_y == "bottom": yOff = -len(text_lines[0])
+            elif anchor_y == "center": yOff = -total_height // 2
+            elif anchor_y == "bottom": yOff = -total_height
 
-            for line in text_lines:
-                for data, x, y, color in line:
-                    if data == "1": self._add([x + xOff, y + yOff, color])
+            for (ax, ay), data in all_glyph_data.items():
+                for x, y in data:
+                    self._add([ax + x + xOff, ay + y + yOff, color])
+            
+            x_curr = x1
+            y_curr += char_height
+
+        self._glyph_cache = glyph_cache
 
     def set_points(self, x1, y1):
         self.p1 = Coord(x1, y1)
@@ -172,6 +177,7 @@ class Text(BaseObject):
 
     def set_font(self, font):
         self.font = font
+        self._glyph_cache = {}
         self._modified = True
 
     def set_spacing(self, spacing):
