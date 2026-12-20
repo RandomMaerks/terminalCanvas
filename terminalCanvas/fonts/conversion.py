@@ -140,7 +140,7 @@ def from_bdf(font_dir: str) -> dict:
                                     f"{height=}, {i=}, {row_start=}"
                                     )
 
-                    font[glyph] = {"bitmap": bitmap}
+                    font[glyph] = {"bitmap": tuple(bitmap)}
                     next_x = dwX0 - total_width
                     if next_x != 0:
                         font[glyph]["next_x"] = next_x
