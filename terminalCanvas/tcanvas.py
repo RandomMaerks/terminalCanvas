@@ -707,7 +707,7 @@ class TCanvas:
         height = self.height
         for y in range(height):
             for x in range(width):
-                red, green, blue = tuple(
+                red, green, blue, *_ = tuple(
                     clamp(x, 0, 255)
                     for x in self._screen_pixels[y*width + x]
                 )
